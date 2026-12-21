@@ -1,6 +1,9 @@
 # HybridAct-MCP
 
-面向 24K 上下文端侧小模型的轻量混合执行引擎参考实现。
+**Give 24K models the ability to act.**
+
+Open-source, structured-first computer use for 24K-context models: compact snapshots, sparse vision, verified actions and deterministic HITL gates — delivered as an MCP server, SDK and HybridBench-25.
+
 设计依据：《Linger 混合执行引擎与评测基准完整方案》（8 页 Proposal）。
 
 [![CI](https://github.com/loinxi/Axion/actions/workflows/ci.yml/badge.svg)](https://github.com/loinxi/Axion/actions/workflows/ci.yml)
