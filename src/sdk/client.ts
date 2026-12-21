@@ -11,7 +11,7 @@ import type {
   ObserveOptions,
 } from '../core/engine.js';
 
-const CLIENT_INFO = { name: 'hybridact-sdk', version: '0.1.0' };
+const CLIENT_INFO = { name: 'axion-sdk', version: '0.1.0' };
 
 interface TextContent {
   type: string;
@@ -20,20 +20,20 @@ interface TextContent {
 
 /**
  * Small TypeScript SDK for talking to the stdio MCP server.
- * It uses the official MCP client transport and decodes HybridAct's JSON text
+ * It uses the official MCP client transport and decodes Axion's JSON text
  * payloads into typed results. It is usable from any Node 22+ process.
  */
-export class HybridActSdkClient {
+export class AxionSdkClient {
   private constructor(
     private readonly client: Client,
     private readonly transport?: StdioClientTransport,
   ) {}
 
-  static async stdio(server: StdioServerParameters): Promise<HybridActSdkClient> {
+  static async stdio(server: StdioServerParameters): Promise<AxionSdkClient> {
     const transport = new StdioClientTransport(server);
     const client = new Client(CLIENT_INFO);
     await client.connect(transport);
-    return new HybridActSdkClient(client, transport);
+    return new AxionSdkClient(client, transport);
   }
 
   private async call<T>(name: string, args: Record<string, unknown>): Promise<T> {
@@ -42,7 +42,7 @@ export class HybridActSdkClient {
       isError?: boolean;
     };
     const text = result.content?.find((block) => block.type === 'text')?.text ?? '';
-    if (result.isError) throw new Error(`HybridAct MCP tool ${name} failed: ${text}`);
+    if (result.isError) throw new Error(`Axion MCP tool ${name} failed: ${text}`);
     return JSON.parse(text) as T;
   }
 
@@ -84,17 +84,20 @@ export class HybridActSdkClient {
   }
 }
 
-/** Connect to a local HybridAct stdio server built from this repo. */
+/** Connect to a local Axion stdio server built from this repo. */
 export async function connectLocalSdk(options: {
   command?: string;
   args?: string[];
   cwd?: string;
   env?: Record<string, string>;
-} = {}): Promise<HybridActSdkClient> {
-  return HybridActSdkClient.stdio({
+} = {}): Promise<AxionSdkClient> {
+  return AxionSdkClient.stdio({
     command: options.command ?? process.execPath,
     args: options.args ?? ['dist/cli.js', 'mcp'],
     ...(options.cwd ? { cwd: options.cwd } : {}),
     ...(options.env ? { env: options.env } : {}),
   });
 }
+
+/** @deprecated Use AxionSdkClient. */
+export { AxionSdkClient as HybridActSdkClient };

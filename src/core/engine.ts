@@ -24,7 +24,7 @@ import { SparseVisionRouter } from './router.js';
 import { compileSnapshot } from './snapshot.js';
 import { verifyAction } from './verifier.js';
 
-export interface HybridActEngineOptions {
+export interface AxionEngineOptions {
   adapter: ComputerAdapter;
   ledger?: ContextLedger;
   router?: SparseVisionRouter;
@@ -77,11 +77,11 @@ function errorMessage(error: unknown): string {
 }
 
 /**
- * HybridActEngine — orchestrates the four proposed subsystems:
+ * AxionEngine — orchestrates the four proposed subsystems:
  * compact snapshot compiler → sparse vision router → speculative batch
  * executor → non-bypassable HITL gate + post-action verifier.
  */
-export class HybridActEngine {
+export class AxionEngine {
   readonly adapter: ComputerAdapter;
   readonly ledger: ContextLedger;
   readonly router: SparseVisionRouter;
@@ -93,7 +93,7 @@ export class HybridActEngine {
   private latestSnapshot?: CompactSnapshot;
   private pendingBatch?: PendingBatch;
 
-  constructor(options: HybridActEngineOptions) {
+  constructor(options: AxionEngineOptions) {
     this.adapter = options.adapter;
     this.ledger = options.ledger ?? new ContextLedger(options.contextBudget ?? CONTEXT_WINDOW_TOKENS);
     this.router = options.router ?? new SparseVisionRouter();
@@ -520,3 +520,6 @@ export class HybridActEngine {
     };
   }
 }
+
+/** @deprecated Use AxionEngine and AxionEngineOptions. */
+export { AxionEngine as HybridActEngine, type AxionEngineOptions as HybridActEngineOptions };

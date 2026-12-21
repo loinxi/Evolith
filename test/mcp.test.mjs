@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { connectLocalSdk } from '../dist/index.js';
+import { AxionEngine, AxionSdkClient, HybridActEngine, HybridActSdkClient, connectLocalSdk } from '../dist/index.js';
 
 test('stdio MCP server exposes the proposal tools and runs the full guarded flow', async (t) => {
   const client = await connectLocalSdk({ cwd: process.cwd() });
@@ -8,6 +8,9 @@ test('stdio MCP server exposes the proposal tools and runs the full guarded flow
     await client.close();
   });
 
+  assert.equal(HybridActEngine, AxionEngine);
+  assert.equal(HybridActSdkClient, AxionSdkClient);
+  assert.ok(client instanceof AxionSdkClient);
   const tools = await client.listTools();
   assert.deepEqual([...tools].sort(), [
     'act_batch',
@@ -20,6 +23,7 @@ test('stdio MCP server exposes the proposal tools and runs the full guarded flow
   const first = await client.observe();
   assert.equal(first.status, 'OBSERVED');
   assert.equal(first.snapshot.view, 'compact');
+  assert.match(first.snapshot.rendered, /^# Axion /);
 
   const result = await client.actBatch(
     [

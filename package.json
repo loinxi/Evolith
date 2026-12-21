@@ -1,9 +1,9 @@
 {
-  "name": "hybridact-mcp",
+  "name": "axion-mcp",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "HybridAct-MCP reference implementation: 24K compact snapshots, sparse vision routing, speculative batches, cross-layer write verification, HITL gate, MCP server and deterministic benchmark harness.",
+  "description": "Axion is a computer-use engine for 24K-context models with compact snapshots, sparse vision routing, verified actions and human review over MCP.",
   "license": "MIT OR Apache-2.0",
   "repository": {
     "type": "git",
@@ -13,7 +13,7 @@
     "url": "https://github.com/loinxi/Axion/issues"
   },
   "keywords": [
-    "hybridact",
+    "axion",
     "mcp",
     "mcp-server",
     "computer-use",
@@ -25,6 +25,8 @@
     "node": ">=22.12.0"
   },
   "bin": {
+    "axion": "dist/cli.js",
+    "axion-mcp": "dist/cli.js",
     "hybridact-mcp": "dist/cli.js"
   },
   "main": "./dist/index.js",

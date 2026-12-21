@@ -1,4 +1,4 @@
-/** Design limits and routing thresholds from the HybridAct-MCP proposal. */
+/** Design limits and routing thresholds from the Axion proposal. */
 
 export const CONTEXT_WINDOW_TOKENS = 24_000;
 export const DEFAULT_SNAPSHOT_BUDGET = 2_800;

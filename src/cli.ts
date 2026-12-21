@@ -12,18 +12,17 @@ import {
   T3_CONSECUTIVE_FAILURES,
   TOOL_NAMES,
 } from './constants.js';
-import { HybridActEngine } from './core/engine.js';
 import { runStdioMcpServer, SERVER_VERSION } from './mcp/server.js';
 import type { BatchResult } from './types.js';
 
-const USAGE = `hybridact-mcp ${SERVER_VERSION}
+const USAGE = `Axion ${SERVER_VERSION}
 
 Usage:
-  hybridact-mcp mcp                 Start the stdio MCP server (official SDK transport)
-  hybridact-mcp demo                Run an in-memory verification / HITL walkthrough
-  hybridact-mcp doctor [--json]     Machine-readable runtime and boundary self-check
-  hybridact-mcp bench [--reproduce] Run the HybridBench-25 catalogue self-check
-  hybridact-mcp --version           Print package version
+  axion mcp                 Start the stdio MCP server (official SDK transport)
+  axion demo                Run an in-memory verification / HITL walkthrough
+  axion doctor [--json]     Machine-readable runtime and boundary self-check
+  axion bench [--reproduce] Run the HybridBench-25 catalogue self-check
+  axion --version           Print package version
 
 The demo adapter is simulated. Real restricted-CDP / macOS AX / Windows UIA /
 local-VLM drivers are integration points, not bundled in this reference repo.
@@ -41,7 +40,7 @@ function printResultLine(label: string, result: BatchResult): void {
 
 async function runDemo(): Promise<void> {
   const engine = createDemoEngine();
-  console.log('HybridAct-MCP demo — simulated expense approval flow\n');
+  console.log('Axion demo — simulated expense approval flow\n');
   const first = await engine.observe();
   if (!first.snapshot) throw new Error('demo observe returned no snapshot');
   console.log(first.snapshot.rendered);
@@ -172,7 +171,7 @@ async function runDoctor(json: boolean): Promise<number> {
   if (json) {
     console.log(JSON.stringify(report, null, 2));
   } else {
-    console.log(`hybridact-mcp doctor: ${report.ok ? 'OK' : 'FAILED'}`);
+    console.log(`axion doctor: ${report.ok ? 'OK' : 'FAILED'}`);
     for (const check of checks) console.log(`${check.ok ? '✓' : '○'} ${check.id}: ${check.detail}`);
   }
   return report.ok ? 0 : 1;

@@ -63,7 +63,7 @@
 2. `pure-struct-step` — Pure-Struct-Step：纯 A11y/DOM 逐步点击
 3. `hybrid-no-verify` — Hybrid-NoVerify：开启稀疏视觉、关闭跨层写后核验
 4. `hybrid-no-batch` — Hybrid-NoBatch：开启核验、关闭批量与 Diff 折叠
-5. `ours-full` — Ours-Full (HybridAct-MCP)：全量机制
+5. `ours-full` — Ours-Full (Axion)：全量机制
 
 外部基线（3 条）：Playwright-MCP（Web 子集）、browser-use（Web）、Opensky / DeskDive（纯视觉桌面）。
 

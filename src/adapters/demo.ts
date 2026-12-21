@@ -1,5 +1,5 @@
 import type { RawObservation, VisionAdapter, VisionRequest } from '../types.js';
-import { HybridActEngine } from '../core/engine.js';
+import { AxionEngine } from '../core/engine.js';
 import { MemoryAdapter } from './memory.js';
 
 /**
@@ -125,8 +125,8 @@ export function createDemoAdapter(): MemoryAdapter {
   });
 }
 
-export function createDemoEngine(): HybridActEngine {
-  return new HybridActEngine({
+export function createDemoEngine(): AxionEngine {
+  return new AxionEngine({
     adapter: createDemoAdapter(),
     vision: new DemoVisionAdapter(),
   });

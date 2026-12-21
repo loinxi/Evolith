@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CONTEXT_WINDOW_TOKENS,
-  HybridActEngine,
+  AxionEngine,
   MemoryAdapter,
   createDemoAdapter,
   createDemoEngine,
@@ -73,7 +73,7 @@ test('a click that produces no DOM/URL/network/pixel effect is UNVERIFIED_NO_EFF
 
 test('high-risk action freezes the queue, locks other tools, and continues after human Resume', async () => {
   const adapter = createDemoAdapter();
-  const engine = new HybridActEngine({ adapter });
+  const engine = new AxionEngine({ adapter });
   await engine.observe();
   const waiting = await engine.actBatch([{ op: 'click', ref: 'e8' }]);
   assert.equal(waiting.status, 'WAITING_FOR_HUMAN');
@@ -97,7 +97,7 @@ test('high-risk action freezes the queue, locks other tools, and continues after
 
 test('human Abort drops the frozen queue without executing it', async () => {
   const adapter = createDemoAdapter();
-  const engine = new HybridActEngine({ adapter });
+  const engine = new AxionEngine({ adapter });
   await engine.observe();
   const waiting = await engine.actBatch([{ op: 'click', ref: 'e8' }]);
   assert.equal(waiting.status, 'WAITING_FOR_HUMAN');
@@ -110,7 +110,7 @@ test('human Abort drops the frozen queue without executing it', async () => {
 test('CAPTCHA gate does not resume until the blocker is actually cleared, then continues the frozen batch', async () => {
   const adapter = createDemoAdapter();
   adapter.addElement(el('cap', 'image', '滑块验证码', { region: 'header', box: box(900, 80, 200, 80) }));
-  const engine = new HybridActEngine({ adapter });
+  const engine = new AxionEngine({ adapter });
   await engine.observe();
   const waiting = await engine.actBatch([{ op: 'fill', ref: 'e2', value: '客户拜访交通费' }]);
   assert.equal(waiting.status, 'WAITING_FOR_HUMAN');
@@ -143,7 +143,7 @@ test('abort_on_mutation stops before the next step when an intermediate click op
       if (step.op === 'click' && step.ref === 'b2') secondClicked = true;
     },
   });
-  const engine = new HybridActEngine({ adapter });
+  const engine = new AxionEngine({ adapter });
   await engine.observe();
   const result = await engine.actBatch([
     { op: 'click', ref: 'b1' },
@@ -167,7 +167,7 @@ test('a skipped preflight in the middle of a batch reports PRECHECK_FAILED and t
       if (step.op === 'click' && step.ref === 'b1') ctx.updateElement('b2', { enabled: false });
     },
   });
-  const engine = new HybridActEngine({ adapter });
+  const engine = new AxionEngine({ adapter });
   await engine.observe();
   const result = await engine.actBatch([
     { op: 'click', ref: 'b1' },
@@ -200,7 +200,7 @@ test('request_human_takeover and inspect_roi are real tools with explicit T4 rou
   assert.ok(roi.points.length > 0);
   assert.ok(roi.points[0].screen.x >= roi.roi.x && roi.points[0].screen.x <= roi.roi.x + roi.roi.width);
 
-  const noVision = new HybridActEngine({ adapter: createDemoAdapter() });
+  const noVision = new AxionEngine({ adapter: createDemoAdapter() });
   const noVisionRoi = await noVision.inspectRoi({ region_rect: { x: 0, y: 0, width: 600, height: 300 }, query: 'x' });
   assert.equal(noVisionRoi.status, 'VISION_NOT_CONFIGURED');
   assert.ok(noVisionRoi.roi.longEdge <= 768);

@@ -1,4 +1,4 @@
-# HybridAct-MCP 架构与实现映射
+# Axion 架构与实现映射
 
 本文说明本仓库中每个机制如何落到代码、哪些验收条件已由自动化测试覆盖、哪些仍是按 PDF 设计的集成接口。
 
@@ -147,7 +147,7 @@ act_batch(steps[], expected_epoch?, abort_on_mutation?)
 
 - `src/mcp/server.ts` 使用 `@modelcontextprotocol/sdk` 的 `McpServer` + `StdioServerTransport`。工具入参用 zod 声明，结果通过 text block 返回 JSON。MCP 连接建立后引擎是进程内单会话（demo adapter）。
 - `src/sdk/client.ts` 用官方 `Client` + `StdioClientTransport` 做 TS SDK。`connectLocalSdk({cwd})` 用于测试与本仓库直接使用。
-- `sdks/python/hybridact_sdk.py` 是stdlib 的 JSON-RPC stdio client（新行分隔消息），不依赖 `mcp` Python 包。
+- `sdks/python/axion_sdk.py` 是基于 Python 标准库的 JSON-RPC stdio 客户端（新行分隔消息），不依赖 `mcp` Python 包。
 - `src/cli.ts` 子命令：`mcp` / `demo` / `doctor --json` / `bench [--reproduce]`。`doctor.ok` 只代表**关键运行时检查**通过；`restricted-cdp-driver`、`desktop-ax-uia-driver`、`local-vlm` 明确报告 `not-configured` 或 `demo-fixture-only`，不会伪装成已接通。
 
 ## 11. 自动测试（41 条）
@@ -174,7 +174,7 @@ act_batch(steps[], expected_epoch?, abort_on_mutation?)
 - macOS AXUIElement 与 Windows UIA Invoke/ValuePattern 的后台无焦点驱动、Canvas 物理输入时的焦点保存/恢复、独立虚拟桌面。
 - 本地 Qwen3-VL-2B/4B / PolyStrata / Ollama grounding 服务；目前只有 `VisionAdapter` 接口与 demo fixture。
 - HybridBench-25 的 25 个完整沙盒/原生任务、Docker/Node 应用、SQLite/UIA/Canvas 事件评测器与完整 LLM 跑分、消融、外部框架横评。
-- npm 发布（`npx @hybridact/mcp-server` 目前是规划形态，仓库用本地 `node dist/cli.js mcp`）。
+- npm 发布（`axion-mcp` 尚未发布，仓库用本地 `node dist/cli.js mcp`）。
 - 将 P0 的 100% 零越权 Shell 等目标作为**设计目标**理解；本参考实现通过“不暴露 Shell 工具 + policy validator”提供最低限度的边界，未宣称经过第三方渗透测试或实测达成 SR/FSR 数字。
 
 以上边界与剩余工作均不应被解读为已实现；如需继续，可从一个真实 `ComputerAdapter`（优先限制到某个测试 origin 的 CDP driver）与 1 个 HybridBench 沙盒起点接入，其他核心无需修改。

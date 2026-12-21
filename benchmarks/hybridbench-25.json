@@ -290,7 +290,7 @@
     { "id": "pure-struct-step", "name": "Pure-Struct-Step", "description": "纯 A11y/DOM 逐步点击。" },
     { "id": "hybrid-no-verify", "name": "Hybrid-NoVerify", "description": "开启稀疏视觉但关闭跨层写后核验。" },
     { "id": "hybrid-no-batch", "name": "Hybrid-NoBatch", "description": "开启核验但关闭推测式批量与增量 Diff 折叠。" },
-    { "id": "ours-full", "name": "Ours-Full (HybridAct-MCP)", "description": "全量机制开启。" }
+    { "id": "ours-full", "name": "Ours-Full (Axion)", "description": "全量机制开启。" }
   ],
   "externalBaselines": [
     { "name": "Playwright-MCP", "scope": "Web subset" },

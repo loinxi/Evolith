@@ -5,11 +5,16 @@
 
 from __future__ import annotations
 
-from hybridact_sdk import HybridActClient
+from axion_sdk import AxionClient, AxionMcpError
+from hybridact_sdk import HybridActClient, HybridActMcpError
 
 
 def main() -> None:
-    with HybridActClient() as client:
+    assert HybridActClient is AxionClient
+    assert HybridActMcpError is AxionMcpError
+    with AxionClient() as client:
+        assert client.server_info["name"] == "axion-mcp"
+        assert client.server_info["title"] == "Axion"
         tool_names = [tool["name"] for tool in client.list_tools()]
         assert tool_names == [
             "observe",

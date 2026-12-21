@@ -2,7 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import type { ActionOp } from '../types.js';
-import { HybridActEngine } from '../core/engine.js';
+import { AxionEngine } from '../core/engine.js';
 
 const version = '0.1.0';
 
@@ -36,12 +36,12 @@ const stepsSchema = z
  * observe / act_batch / inspect_roi / resume_hitl, plus the model self-report
  * tool request_human_takeover.
  */
-export function createHybridActMcpServer(engine: HybridActEngine): McpServer {
+export function createAxionMcpServer(engine: AxionEngine): McpServer {
   const server = new McpServer(
-    { name: 'hybridact-mcp', version },
+    { name: 'axion-mcp', title: 'Axion', version },
     {
       instructions:
-        'HybridAct-MCP: structured-first computer-use engine for 24K-context models. Call observe first; address controls by ref from the newest epoch only. Use act_batch for short confident action sequences. Never assume an action succeeded unless the post-action receipt is VERIFIED. When status is WAITING_FOR_HUMAN, stop and let a human call resume_hitl (resume or abort). Vision is a sparse fallback via inspect_roi.',
+        'Axion: structured-first computer-use engine for 24K-context models. Call observe first; address controls by ref from the newest epoch only. Use act_batch for short confident action sequences. Never assume an action succeeded unless the post-action receipt is VERIFIED. When status is WAITING_FOR_HUMAN, stop and let a human call resume_hitl (resume or abort). Vision is a sparse fallback via inspect_roi.',
     },
   );
 
@@ -173,10 +173,13 @@ export function createHybridActMcpServer(engine: HybridActEngine): McpServer {
   return server;
 }
 
-export async function runStdioMcpServer(engine: HybridActEngine): Promise<void> {
-  const server = createHybridActMcpServer(engine);
+export async function runStdioMcpServer(engine: AxionEngine): Promise<void> {
+  const server = createAxionMcpServer(engine);
   const transport = new StdioServerTransport();
   await server.connect(transport);
 }
 
 export const SERVER_VERSION = version;
+
+/** @deprecated Use createAxionMcpServer. */
+export { createAxionMcpServer as createHybridActMcpServer };

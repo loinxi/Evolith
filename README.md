@@ -1,15 +1,13 @@
-# HybridAct-MCP
+# Axion
 
 **Give 24K models the ability to act.**
 
-Open-source, structured-first computer use for 24K-context models: compact snapshots, sparse vision, verified actions and deterministic HITL gates — delivered as an MCP server, SDK and HybridBench-25.
-
-设计依据：《Linger 混合执行引擎与评测基准完整方案》（8 页 Proposal）。
+Axion is an open-source computer-use engine for models with a 24K context window. It condenses interface state, requests vision only when needed, verifies actions and pauses for human review.
 
 [![CI](https://github.com/loinxi/Axion/actions/workflows/ci.yml/badge.svg)](https://github.com/loinxi/Axion/actions/workflows/ci.yml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-2a63ff.svg)](#许可)
 
-> 本仓库实现**驱动无关的执行内核、MCP 协议层、CLI / SDK 与评测清单**，并提供可运行的内存模拟器和测试。
+> Axion 已实现**驱动无关的执行内核、MCP 协议层、CLI / SDK 与评测清单**，并提供可运行的内存模拟器和测试。
 > 它还不是可立即操纵真实浏览器的成品 Agent：受限 CDP / MV3、macOS AX / Windows UIA 驱动与本地 VLM 是明确的集成接口，见[当前边界](#当前边界)。
 
 ## 核心机制
@@ -65,6 +63,8 @@ node dist/cli.js mcp  # 启动 stdio MCP server
 
 全部演示操作只发生在内存里，不会访问真实浏览器、桌面或账号。
 
+构建后，运行 `node dist/cli.js --help` 查看 Axion 命令行帮助。通过本地 `npm link` 注册命令后，可直接使用 `axion demo` 或 `axion mcp`。
+
 ### 接入 MCP 客户端
 
 先在仓库根目录 `npm run build`，然后把下面的命令配置为任意 MCP stdio 客户端即可（路径换成绝对路径）：
@@ -72,7 +72,7 @@ node dist/cli.js mcp  # 启动 stdio MCP server
 ```json
 {
   "mcpServers": {
-    "hybridact": {
+    "axion": {
       "command": "node",
       "args": ["/absolute/path/to/Axion/dist/cli.js", "mcp"]
     }
@@ -110,16 +110,16 @@ const result = await client.actBatch(
 await client.close();
 ```
 
-导出入口：主包 `dist/index.js`（纯内核与适配器接口）、`dist/sdk/client.js`（stdio MCP SDK client，`HybridActSdkClient` / `connectLocalSdk`）。
+主入口 `dist/index.js` 导出执行引擎 `AxionEngine`、适配器接口和客户端 `AxionSdkClient`。仅使用 MCP 客户端时，也可以从 `dist/sdk/client.js` 导入 `connectLocalSdk`。
 
 ### Python
 
-纯标准库、同步 stdio client，无第三方依赖：
+Python 客户端仅依赖标准库。将 `sdks/python` 加入 `PYTHONPATH` 后可直接导入 `axion_sdk`。
 
 ```python
-from hybridact_sdk import HybridActClient
+from axion_sdk import AxionClient
 
-with HybridActClient() as client:
+with AxionClient() as client:
     obs = client.observe()
     result = client.act_batch(
         [{"op": "fill", "ref": "e2", "value": "客户拜访交通费"}],
@@ -128,7 +128,7 @@ with HybridActClient() as client:
     print(result["status"])
 ```
 
-源码在 [`sdks/python/hybridact_sdk.py`](sdks/python/hybridact_sdk.py)，`python sdks/python/test_smoke.py` 做最小端到端验证。`HybridActClient` 默认从仓库根目录启动 `dist/cli.js mcp`，也可传入自定义 `command/args/cwd/env`。
+源码在 [`sdks/python/axion_sdk.py`](sdks/python/axion_sdk.py)，`python sdks/python/test_smoke.py` 做最小端到端验证。`AxionClient` 默认从仓库根目录启动 `dist/cli.js mcp`，也可传入自定义 `command/args/cwd/env`。
 
 ## HybridBench-25
 
@@ -153,7 +153,7 @@ with HybridActClient() as client:
 | macOS AX / Windows UIA 无焦点后台驱动、硬件输入退避 | **未实现**；只定义 `ComputerAdapter` 接口与 `HumanInputGuard` |
 | HybridBench-25 25 题目录、6 指标、5 消融、3 基线 | **目录草案 + catalogue 自检**；沙盒/评测器/模型实跑未实现 |
 | Docker 评测沙盒、HITL 模拟人工脚本、完整消融与横评 | **未实现**，Phase 1–2 |
-| `npx @hybridact/mcp-server` 发布 | package 已可 `npm run build`、`node dist/cli.js mcp`，**未发布 npm** |
+| npm 包 `axion-mcp` 发布 | package 已可 `npm run build`、`node dist/cli.js mcp`，**未发布 npm** |
 
 这个边界是刻意的：先交付能跑、能被测试、能被其他 adapter 复用的核心，而不是用假接口宣称已经具备真实桌面控制。真实驱动接入时只需实现 `ComputerAdapter`：
 
@@ -194,7 +194,7 @@ src/
   cli.ts                  mcp | demo | doctor --json | bench --reproduce
   index.ts                public exports
 benchmarks/hybridbench-25.json
-sdks/python/hybridact_sdk.py
+sdks/python/axion_sdk.py
 test/                     41 node:test cases across 11 files
 docs/architecture.md      implementation map against the proposal
 docs/hybridbench-25.md    benchmark catalogue, evaluators, metrics and status
@@ -216,4 +216,4 @@ CI（`.github/workflows/ci.yml`）在 Node 24 上执行 `npm ci`、typecheck、�
 项目代码：**MIT OR Apache-2.0**，任选其一，详见 [`LICENSE-MIT`](LICENSE-MIT) 与 [`LICENSE-APACHE`](LICENSE-APACHE)。
 `SPDX-License-Identifier: MIT OR Apache-2.0`
 
-设计依据为《Linger 混合执行引擎与评测基准完整方案》；`HybridAct-MCP` 为方案中的暂定名。项目与 Simplex AI / ModelScope 无隶属声明，文中提及的 Linger、PolyStrata 等为方案指定的上游对齐对象。
+Axion 的设计参考了《Linger 混合执行引擎与评测基准完整方案》。Linger 和 PolyStrata 是原方案中的上游对齐对象。Axion 与 Simplex AI、ModelScope 无隶属关系。

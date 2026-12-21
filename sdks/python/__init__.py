@@ -1,5 +1,8 @@
-"""Python SDK for HybridAct-MCP (stdio MCP transport)."""
+"""Python SDK for Axion (stdio MCP transport)."""
 
-from .hybridact_sdk import HybridActClient, HybridActMcpError
+from .axion_sdk import AxionClient, AxionMcpError
 
-__all__ = ["HybridActClient", "HybridActMcpError"]
+HybridActClient = AxionClient
+HybridActMcpError = AxionMcpError
+
+__all__ = ["AxionClient", "AxionMcpError", "HybridActClient", "HybridActMcpError"]
