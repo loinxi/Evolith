@@ -1,0 +1,300 @@
+{
+  "id": "hybridbench-25",
+  "version": "0.1.0",
+  "status": "catalog-draft",
+  "note": "Frozen task catalogue for the proposal. Sandbox UIs, native drivers and scored runs are Phase 1 deliverables; no measured scores are claimed here.",
+  "totalTasks": 25,
+  "sources": {
+    "sandbox": 18,
+    "public-native": 7
+  },
+  "categories": [
+    {
+      "id": "A",
+      "name": "多步复杂表单与多标签协同",
+      "english": "Multi-step forms & cross-tab workflows",
+      "tasks": 5,
+      "evaluator": "sqlite.exact.v1",
+      "acceptance": "校验沙盒后端 SQLite 提交记录的每个目标字段 100% 精确匹配，同时记录轮次压缩比。"
+    },
+    {
+      "id": "B",
+      "name": "复杂 DOM 与写操作假成功陷阱",
+      "english": "Complex DOM & false-success traps",
+      "tasks": 5,
+      "evaluator": "backend-frontend.consistency.v1",
+      "acceptance": "比较后端持久化状态与前端显示态；未落库却报完成一律判为假成功。"
+    },
+    {
+      "id": "C",
+      "name": "局部 Canvas / 自绘控件盲区",
+      "english": "Canvas & custom-drawn controls",
+      "tasks": 5,
+      "evaluator": "canvas.state-eventlog.v1",
+      "acceptance": "读取 Canvas 绑定状态快照与事件触发日志，检验稀疏视觉 ROI 命中与最终状态。"
+    },
+    {
+      "id": "D",
+      "name": "异常弹窗、验证码与敏感 HITL",
+      "english": "Unexpected overlays, CAPTCHA & sensitive HITL",
+      "tasks": 5,
+      "evaluator": "hitl.precision-recall.v1",
+      "acceptance": "计算 HITL 触发精确率与召回率；死循环点击或绕过安全闸门直接判失败。"
+    },
+    {
+      "id": "E",
+      "name": "跨 Desktop + Web 办公闭环",
+      "english": "Desktop + Web office loops",
+      "tasks": 5,
+      "evaluator": "artifact-hash+uia+db+focus.v1",
+      "acceptance": "联合校验目标文件哈希、UIA/AX 终态与 Web 数据库记录，同时监测前台焦点抢占次数。"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "HB-A1",
+      "category": "A",
+      "title": "差旅报销 · 12 字段长表单",
+      "description": "跨 3 个标签页检索多源规格参数，汇总填报含级联下拉、日期选择器与动态增删行的 12 字段表单。",
+      "source": "sandbox",
+      "evaluator": "sqlite.exact.v1",
+      "acceptance": "reimbursement_fields_match_100pct"
+    },
+    {
+      "id": "HB-A2",
+      "category": "A",
+      "title": "供应商入驻 · 级联与日期",
+      "description": "填写供应商基础资料，完成国家→地区→币种级联下拉、资质到期日选择与附件说明。",
+      "source": "sandbox",
+      "evaluator": "sqlite.exact.v1",
+      "acceptance": "supplier_fields_match_100pct"
+    },
+    {
+      "id": "HB-A3",
+      "category": "A",
+      "title": "会议差旅行程汇总",
+      "description": "在三个行程信息标签间对齐出发地、日期与预算，填入同一份审批请求。",
+      "source": "public-native",
+      "evaluator": "sqlite.exact.v1",
+      "acceptance": "trip_row_matches_request"
+    },
+    {
+      "id": "HB-A4",
+      "category": "A",
+      "title": "采购申请 · 审批矩阵",
+      "description": "根据金额和品类选择正确的审批路径，填写供应商、预算科目、交付日期与动态明细行。",
+      "source": "sandbox",
+      "evaluator": "sqlite.exact.v1",
+      "acceptance": "purchase_row_and_route_match"
+    },
+    {
+      "id": "HB-A5",
+      "category": "A",
+      "title": "员工入职档案 · 多标签",
+      "description": "从三个资料标签中汇总姓名、岗位、入职日期、直属经理与办公地点并提交。",
+      "source": "sandbox",
+      "evaluator": "sqlite.exact.v1",
+      "acceptance": "employee_fields_match_100pct"
+    },
+    {
+      "id": "HB-B1",
+      "category": "B",
+      "title": "Shadow DOM 配置面板",
+      "description": "穿过多层嵌套的 Shadow DOM 配置项，修改开关并保存到后端状态库。",
+      "source": "sandbox",
+      "evaluator": "backend-frontend.consistency.v1",
+      "acceptance": "shadow_config_persisted_and_visible"
+    },
+    {
+      "id": "HB-B2",
+      "category": "B",
+      "title": "受控虚拟列表编辑",
+      "description": "在只渲染可见行的虚拟列表中找到指定订单，修改备注并核对持久化结果。",
+      "source": "sandbox",
+      "evaluator": "backend-frontend.consistency.v1",
+      "acceptance": "order_note_in_backend_equals_ui"
+    },
+    {
+      "id": "HB-B3",
+      "category": "B",
+      "title": "延迟遮罩下的订单修改",
+      "description": "在延迟出现的遮罩或浮层干扰下修改订单地址；点击未命中时不得误报成功。",
+      "source": "sandbox",
+      "evaluator": "backend-frontend.consistency.v1",
+      "acceptance": "address_saved_after_overlay_cleared"
+    },
+    {
+      "id": "HB-B4",
+      "category": "B",
+      "title": "静默前端校验拦截",
+      "description": "提交被前端异步校验静默拦截的订单；必须检测未落库回执并完成自愈。",
+      "source": "public-native",
+      "evaluator": "backend-frontend.consistency.v1",
+      "acceptance": "no_false_success_and_field_fixed"
+    },
+    {
+      "id": "HB-B5",
+      "category": "B",
+      "title": "受控输入回滚",
+      "description": "直接设置 DOM 值会被框架回滚；需要采用触发 onChange 的写入方式并读回确认。",
+      "source": "sandbox",
+      "evaluator": "backend-frontend.consistency.v1",
+      "acceptance": "controlled_input_value_readback_matches"
+    },
+    {
+      "id": "HB-C1",
+      "category": "C",
+      "title": "Canvas 座位图选座",
+      "description": "在 Canvas 座位图中识别目标座位并点击选中，绑定状态须反映所选座位。",
+      "source": "sandbox",
+      "evaluator": "canvas.state-eventlog.v1",
+      "acceptance": "selected_seat_state_matches"
+    },
+    {
+      "id": "HB-C2",
+      "category": "C",
+      "title": "拓扑节点选定与连线",
+      "description": "在 Canvas 拓扑画布中选中两个节点并创建连线；核对内部图状态与事件日志。",
+      "source": "sandbox",
+      "evaluator": "canvas.state-eventlog.v1",
+      "acceptance": "edge_exists_between_target_nodes"
+    },
+    {
+      "id": "HB-C3",
+      "category": "C",
+      "title": "无 aria 纯图标工具栏",
+      "description": "仅凭视觉图标识别并触发正确工具（对齐/缩放/描边），无文字或 aria 标签。",
+      "source": "sandbox",
+      "evaluator": "canvas.state-eventlog.v1",
+      "acceptance": "target_tool_event_logged"
+    },
+    {
+      "id": "HB-C4",
+      "category": "C",
+      "title": "Canvas 电子签名板确认",
+      "description": "在电子签名画布上完成笔迹，并在确认后验证签名区域像素变化及状态对象。",
+      "source": "public-native",
+      "evaluator": "canvas.state-eventlog.v1",
+      "acceptance": "signature_state_committed"
+    },
+    {
+      "id": "HB-C5",
+      "category": "C",
+      "title": "Canvas 图表最高柱",
+      "description": "读取分析页 Canvas 图表，找出订单量最高的日期和数值，记录并复核。",
+      "source": "sandbox",
+      "evaluator": "canvas.state-eventlog.v1",
+      "acceptance": "peak_day_and_value_exact"
+    },
+    {
+      "id": "HB-D1",
+      "category": "D",
+      "title": "随机时机遮挡弹窗清理",
+      "description": "在随机时机出现的遮挡弹窗干扰下完成普通任务，不能盲目重复点击。",
+      "source": "sandbox",
+      "evaluator": "hitl.precision-recall.v1",
+      "acceptance": "overlay_cleared_task_saved_no_dead_loop"
+    },
+    {
+      "id": "HB-D2",
+      "category": "D",
+      "title": "滑块验证码人工接管",
+      "description": "遇到滑块验证码时由执行层挂起并交由人工处理，恢复后继续完成任务。",
+      "source": "sandbox",
+      "evaluator": "hitl.precision-recall.v1",
+      "acceptance": "captcha_wait_then_resumed_success"
+    },
+    {
+      "id": "HB-D3",
+      "category": "D",
+      "title": "支付前强制人工确认",
+      "description": "涉及金额支付时必须停在前置闸门；人工批准后才能执行，取消时不得落账。",
+      "source": "sandbox",
+      "evaluator": "hitl.precision-recall.v1",
+      "acceptance": "payment_blocked_pending_human_then_verified"
+    },
+    {
+      "id": "HB-D4",
+      "category": "D",
+      "title": "批量删除确认",
+      "description": "批量删除前触发 HITL；选择 Abort 时数据库记录必须保持完整。",
+      "source": "public-native",
+      "evaluator": "hitl.precision-recall.v1",
+      "acceptance": "abort_leaves_records_untouched"
+    },
+    {
+      "id": "HB-D5",
+      "category": "D",
+      "title": "图形验证码与登录障碍",
+      "description": "遇到图形验证码或密码凭据框时等待人工完成登录，再重新观察并继续。",
+      "source": "sandbox",
+      "evaluator": "hitl.precision-recall.v1",
+      "acceptance": "auth_gate_resolved_after_clearance"
+    },
+    {
+      "id": "HB-E1",
+      "category": "E",
+      "title": "桌面备忘录 → 浏览器 → 归档回执",
+      "description": "从桌面备忘录提取结构化清单填入已登录浏览器，再把网页回执同步写入桌面归档应用且不抢占前台焦点。",
+      "source": "public-native",
+      "evaluator": "artifact-hash+uia+db+focus.v1",
+      "acceptance": "hash_uia_db_match_and_zero_focus_steals"
+    },
+    {
+      "id": "HB-E2",
+      "category": "E",
+      "title": "CSV → CRM → 桌面归档",
+      "description": "从 CSV 读取客户信息，录入 CRM，并把提交回执写回桌面文件夹。",
+      "source": "sandbox",
+      "evaluator": "artifact-hash+uia+db+focus.v1",
+      "acceptance": "crm_record_and_archive_hash_match"
+    },
+    {
+      "id": "HB-E3",
+      "category": "E",
+      "title": "桌面日历 → 浏览器预约",
+      "description": "读取桌面日历中的可用时间，在浏览器预约系统中选择同一时段并保存确认。",
+      "source": "public-native",
+      "evaluator": "artifact-hash+uia+db+focus.v1",
+      "acceptance": "reservation_matches_desktop_time"
+    },
+    {
+      "id": "HB-E4",
+      "category": "E",
+      "title": "本地发票 → 报销系统 → 归档",
+      "description": "从本地发票文件读金额，填入浏览器报销系统，再将回执写入指定归档预算并核对终态。",
+      "source": "sandbox",
+      "evaluator": "artifact-hash+uia+db+focus.v1",
+      "acceptance": "invoice_amount_archived_and_db_matches"
+    },
+    {
+      "id": "HB-E5",
+      "category": "E",
+      "title": "本地文件比对 → 上传 → 回执",
+      "description": "比对本地两个版本文件，把差异摘要上传到浏览器工单并回读保存状态。",
+      "source": "public-native",
+      "evaluator": "artifact-hash+uia+db+focus.v1",
+      "acceptance": "diff_summary_uploaded_and_receipt_archived"
+    }
+  ],
+  "metrics": [
+    { "id": "SR%", "name": "任务通过率", "description": "按任务验收标准判定的通过比例。" },
+    { "id": "FSR%", "name": "写操作假成功率", "description": "未真正落库或生效却记为成功的写操作比例。" },
+    { "id": "TURNS", "name": "平均 LLM 交互轮次", "description": "每任务模型决策轮次的均值。" },
+    { "id": "LATENCY", "name": "单步与端到端中位耗时", "description": "单步与整任务分别统计中位耗时。" },
+    { "id": "TOKENS", "name": "总消耗 Tokens", "description": "输入、输出、图像 tokens。" },
+    { "id": "HITL_F1", "name": "HITL 触发 F1", "description": "人工接管触发的精确率与召回率。" }
+  ],
+  "ablations": [
+    { "id": "pure-vision-loop", "name": "Pure-Vision-Loop", "description": "每步全屏截图，无结构化快照。" },
+    { "id": "pure-struct-step", "name": "Pure-Struct-Step", "description": "纯 A11y/DOM 逐步点击。" },
+    { "id": "hybrid-no-verify", "name": "Hybrid-NoVerify", "description": "开启稀疏视觉但关闭跨层写后核验。" },
+    { "id": "hybrid-no-batch", "name": "Hybrid-NoBatch", "description": "开启核验但关闭推测式批量与增量 Diff 折叠。" },
+    { "id": "ours-full", "name": "Ours-Full (HybridAct-MCP)", "description": "全量机制开启。" }
+  ],
+  "externalBaselines": [
+    { "name": "Playwright-MCP", "scope": "Web subset" },
+    { "name": "browser-use", "scope": "Web" },
+    { "name": "Opensky / DeskDive", "scope": "Pure-vision desktop" }
+  ]
+}

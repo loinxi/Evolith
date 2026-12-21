@@ -1,5 +1,11 @@
 node_modules/
+dist/
+coverage/
+bench-artifacts/
 _qa/
+__pycache__/
+*.pyc
+*.tsbuildinfo
 *.log
 .DS_Store
 Thumbs.db

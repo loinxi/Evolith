@@ -1,0 +1,68 @@
+{
+  "name": "hybridact-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "HybridAct-MCP reference implementation: 24K compact snapshots, sparse vision routing, speculative batches, cross-layer write verification, HITL gate, MCP server and deterministic benchmark harness.",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/loinxi/Axion.git"
+  },
+  "bugs": {
+    "url": "https://github.com/loinxi/Axion/issues"
+  },
+  "keywords": [
+    "hybridact",
+    "mcp",
+    "mcp-server",
+    "computer-use",
+    "accessibility",
+    "gui-agent",
+    "benchmark"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "bin": {
+    "hybridact-mcp": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./sdk": {
+      "types": "./dist/sdk/client.d.ts",
+      "import": "./dist/sdk/client.js"
+    }
+  },
+  "files": [
+    "dist",
+    "docs",
+    "benchmarks",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test test/bench.test.mjs test/engine.test.mjs test/hitl.test.mjs test/ledger.test.mjs test/mcp.test.mjs test/policy.test.mjs test/preflight.test.mjs test/roi.test.mjs test/router.test.mjs test/snapshot.test.mjs test/verifier.test.mjs",
+    "demo": "npm run build --silent && node dist/cli.js demo",
+    "mcp": "node dist/cli.js mcp",
+    "doctor": "node dist/cli.js doctor --json",
+    "bench": "node dist/cli.js bench",
+    "bench:reproduce": "npm run build --silent && node dist/cli.js bench --reproduce"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2"
+  }
+}

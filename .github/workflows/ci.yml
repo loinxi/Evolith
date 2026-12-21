@@ -15,8 +15,9 @@ concurrency:
 
 jobs:
   verify:
-    name: Site checks
+    name: Typecheck, tests, demos
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,11 +26,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+          cache: npm
 
-      - name: Check static site references
-        run: node scripts/check-site.mjs
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
 
-      - name: Check JavaScript syntax
-        run: |
-          node --check dist/app.js
-          node --check dist/wave.js
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Tests (compile + node:test)
+        run: npm test
+
+      - name: HybridBench-25 catalogue reproduction
+        run: npm run bench:reproduce
+
+      - name: Demo walkthrough
+        run: node dist/cli.js demo
+
+      - name: Python SDK smoke
+        run: python3 sdks/python/test_smoke.py
