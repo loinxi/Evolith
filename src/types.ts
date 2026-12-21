@@ -92,6 +92,8 @@ export interface RawObservation {
   focusedRef?: Ref | null;
   /** Network events captured since the previous observation. */
   network?: NetworkEvent[];
+  /** Shared pages need target-specific evidence instead of arbitrary DOM churn. */
+  strictClickEvidence?: boolean;
   /** Optional canvas/ROI pixel frames keyed by element ref. */
   pixels?: Record<Ref, PixelFrame>;
   /** Adapter-provided interruption hint, e.g. "dynamic-menu-opened". */
@@ -351,4 +353,8 @@ export interface ComputerAdapter {
   perform(step: ActionStep): Promise<void>;
   /** Optional capability check used by `doctor`. */
   health?(): Promise<AdapterHealth>;
+  /** Human actions are completed outside MCP and must never be replayed. */
+  readonly manualHandoff?: boolean;
+  /** PNG encoded as base64 for the requested viewport rectangle. */
+  captureRoi?(box: Box): Promise<string>;
 }

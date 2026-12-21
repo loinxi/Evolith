@@ -160,7 +160,11 @@ class AxionClient:
         text = text_blocks[0] if text_blocks else ""
         if result.get("isError"):
             raise AxionMcpError(f"{name} failed: {text}")
-        return json.loads(text) if text else None
+        value = json.loads(text) if text else None
+        for block in result.get("content", []):
+            if block.get("type") == "image" and isinstance(value, dict):
+                value["imageBase64"] = block["data"]
+        return value
 
     # ------------------------------------------------------------------ Axion convenience methods
     def observe(self, view: str | None = None, region: str | None = None) -> dict[str, Any]:

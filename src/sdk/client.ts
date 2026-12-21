@@ -16,6 +16,7 @@ const CLIENT_INFO = { name: 'axion-sdk', version: '0.1.0' };
 interface TextContent {
   type: string;
   text?: string;
+  data?: string;
 }
 
 /**
@@ -43,7 +44,10 @@ export class AxionSdkClient {
     };
     const text = result.content?.find((block) => block.type === 'text')?.text ?? '';
     if (result.isError) throw new Error(`Axion MCP tool ${name} failed: ${text}`);
-    return JSON.parse(text) as T;
+    const value = JSON.parse(text);
+    const image = result.content?.find(block => block.type === 'image');
+    if (image?.data) value.imageBase64 = image.data;
+    return value as T;
   }
 
   async listTools(): Promise<string[]> {

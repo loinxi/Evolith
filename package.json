@@ -52,7 +52,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run build && node --test test/bench.test.mjs test/engine.test.mjs test/hitl.test.mjs test/ledger.test.mjs test/mcp.test.mjs test/policy.test.mjs test/preflight.test.mjs test/roi.test.mjs test/router.test.mjs test/snapshot.test.mjs test/verifier.test.mjs",
+    "test": "npm run build && node --test test/browser.test.mjs test/bench.test.mjs test/engine.test.mjs test/hitl.test.mjs test/ledger.test.mjs test/mcp.test.mjs test/policy.test.mjs test/preflight.test.mjs test/roi.test.mjs test/router.test.mjs test/snapshot.test.mjs test/verifier.test.mjs",
     "demo": "npm run build --silent && node dist/cli.js demo",
     "mcp": "node dist/cli.js mcp",
     "doctor": "node dist/cli.js doctor --json",
@@ -61,6 +61,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
+    "playwright-core": "1.66.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

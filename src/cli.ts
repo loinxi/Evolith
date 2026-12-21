@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { AxionEngine } from './core/engine.js';
+import { BrowserAdapter } from './adapters/browser.js';
+import { parseArgs } from 'node:util';
 import { createDemoEngine } from './adapters/demo.js';
 import { runCatalogCheck } from './bench/benchmark.js';
 import {
@@ -19,13 +22,15 @@ const USAGE = `Axion ${SERVER_VERSION}
 
 Usage:
   axion mcp                 Start the stdio MCP server (official SDK transport)
+  axion mcp --browser URL [--cdp http://127.0.0.1:9222 | --executable PATH] [--headed]
+                            Open isolated Chrome or attach to one exact local CDP tab
   axion demo                Run an in-memory verification / HITL walkthrough
   axion doctor [--json]     Machine-readable runtime and boundary self-check
   axion bench [--reproduce] Run the HybridBench-25 catalogue self-check
   axion --version           Print package version
 
-The demo adapter is simulated. Real restricted-CDP / macOS AX / Windows UIA /
-local-VLM drivers are integration points, not bundled in this reference repo.
+Without --browser the server uses the simulated adapter. Browser mode allows only
+the starting origin. Complete gated actions manually, then resume and observe again.
 `;
 
 function printResultLine(label: string, result: BatchResult): void {
@@ -130,7 +135,7 @@ async function runDoctor(json: boolean): Promise<number> {
       critical: false,
       ok: false,
       status: 'not-configured',
-      detail: 'Phase 1 integration point: attach restricted CDP target / MV3 bridge, allowed_origins only.',
+      detail: 'Opt in with axion mcp --browser URL, optionally with --cdp http://127.0.0.1:9222.',
     },
     {
       id: 'desktop-ax-uia-driver',
@@ -164,7 +169,7 @@ async function runDoctor(json: boolean): Promise<number> {
     tools: [...TOOL_NAMES],
     checks,
     boundaries: [
-      'The bundled adapters are simulated. This repo is a reference core, not a ready-to-use desktop agent.',
+      'Browser mode requires explicit opt-in. Desktop control is not configured.',
       'No real cookies, credentials, files, browser tabs or desktop apps are accessed by demo/doctor.',
     ],
   };
@@ -207,8 +212,30 @@ async function main(): Promise<void> {
   const [command, ...args] = process.argv.slice(2);
   switch (command) {
     case 'mcp': {
-      const engine = createDemoEngine();
-      await runStdioMcpServer(engine);
+      const { values } = parseArgs({ args, options: {
+        browser: { type: 'string' }, cdp: { type: 'string' },
+        executable: { type: 'string' }, headed: { type: 'boolean' },
+      } });
+      if (!args.length) {
+        await runStdioMcpServer(createDemoEngine());
+        return;
+      }
+      if (!values.browser || (values.cdp !== undefined && (values.executable || values.headed))) {
+        throw new Error('Specify --browser URL and choose either CDP or a new browser');
+      }
+      const adapter = await BrowserAdapter.open({
+        url: values.browser, cdp: values.cdp, executablePath: values.executable, headless: !values.headed,
+      });
+      const close = () => { void adapter.close().catch(() => {}); };
+      process.stdin.once('end', close);
+      process.once('SIGTERM', close);
+      process.once('SIGINT', close);
+      try {
+        await runStdioMcpServer(new AxionEngine({ adapter }));
+      } catch (error) {
+        await adapter.close();
+        throw error;
+      }
       return;
     }
     case 'demo': {

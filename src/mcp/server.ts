@@ -37,6 +37,13 @@ const stepsSchema = z
  * tool request_human_takeover.
  */
 export function createAxionMcpServer(engine: AxionEngine): McpServer {
+  // One action/observation transaction at a time on the shared tab.
+  let queue = Promise.resolve();
+  function serial<T>(call: () => Promise<T>): Promise<T> {
+    const pending = queue.then(call);
+    queue = pending.then(() => {}, () => {});
+    return pending;
+  }
   const server = new McpServer(
     { name: 'axion-mcp', title: 'Axion', version },
     {
@@ -58,7 +65,7 @@ export function createAxionMcpServer(engine: AxionEngine): McpServer {
     },
     async (args) => {
       try {
-        return encode(await engine.observe(args));
+        return encode(await serial(() => engine.observe(args)));
       } catch (error) {
         return failure(error);
       }
@@ -93,10 +100,10 @@ export function createAxionMcpServer(engine: AxionEngine): McpServer {
           return next;
         });
         return encode(
-          await engine.actBatch(steps, {
+          await serial(() => engine.actBatch(steps, {
             ...(args.expected_epoch !== undefined ? { expectedEpoch: args.expected_epoch } : {}),
             ...(args.abort_on_mutation !== undefined ? { abortOnMutation: args.abort_on_mutation } : {}),
-          }),
+          })),
         );
       } catch (error) {
         return failure(error);
@@ -109,7 +116,7 @@ export function createAxionMcpServer(engine: AxionEngine): McpServer {
     {
       title: 'Inspect a local ROI',
       description:
-        'T4 explicit visual request. Clip a bounded 448–768px ROI from a target_ref or region_rect and ask the configured local VLM/Grounding adapter. Returns ROI geometry, estimated image tokens, answer and screen-space points. If no VLM is configured the ROI is returned with VISION_NOT_CONFIGURED.',
+        'T4 explicit visual request. Clip a bounded 448–768px ROI from a target_ref or region_rect and ask the configured local VLM/Grounding adapter. Returns ROI geometry, estimated image tokens, answer and screen-space points. Without a VLM, a browser returns a cropped PNG with ROI_CAPTURED.',
       inputSchema: {
         target_ref: z.string().optional(),
         region_rect: z
@@ -125,7 +132,10 @@ export function createAxionMcpServer(engine: AxionEngine): McpServer {
     },
     async (args) => {
       try {
-        return encode(await engine.inspectRoi(args));
+        const { imageBase64, ...result } = await serial(() => engine.inspectRoi(args));
+        const reply = encode(result);
+        if (!imageBase64) return reply;
+        return { content: [...reply.content, { type: 'image' as const, data: imageBase64, mimeType: 'image/png' }] };
       } catch (error) {
         return failure(error);
       }
@@ -137,14 +147,14 @@ export function createAxionMcpServer(engine: AxionEngine): McpServer {
     {
       title: 'Resolve the human-in-the-loop gate',
       description:
-        'Call only after a human reviewed a WAITING_FOR_HUMAN payload. decision="resume" re-observes, verifies blockers were cleared, and continues the frozen batch (if any). decision="abort" drops the queue. While waiting, all other tools are locked.',
+        'Call only after a human reviewed a WAITING_FOR_HUMAN payload. decision="resume" re-observes, verifies blockers were cleared, and continues the frozen batch (if any). decision="abort" drops the queue. Browser actions must be completed by the human. Browser mode discards the queue and resume never replays those actions. While waiting, all other tools are locked.',
       inputSchema: {
         decision: z.enum(['resume', 'abort']),
       },
     },
     async (args) => {
       try {
-        return encode(await engine.resumeHitl(args.decision));
+        return encode(await serial(() => engine.resumeHitl(args.decision)));
       } catch (error) {
         return failure(error);
       }
@@ -163,7 +173,7 @@ export function createAxionMcpServer(engine: AxionEngine): McpServer {
     },
     async (args) => {
       try {
-        return encode(await engine.requestHumanTakeover(args.reason));
+        return encode(await serial(() => engine.requestHumanTakeover(args.reason)));
       } catch (error) {
         return failure(error);
       }

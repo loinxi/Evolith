@@ -50,7 +50,7 @@ function networkErrorMessage(event: NetworkEvent): string | undefined {
 }
 
 function isSuccessStatus(status: number): boolean {
-  return status >= 200 && status < 400;
+  return status >= 200 && status < 300;
 }
 
 function rawValue(element: RawElement | undefined): string {
@@ -143,7 +143,7 @@ export function verifyAction(
 
   const oldElement = getElement(before, step.ref);
   const newElement = getElement(after, step.ref);
-  if (!newElement) {
+  if (!newElement && !(step.op === 'click' && oldElement && before.url !== after.url)) {
     return {
       ...base,
       status: 'UNVERIFIED_NO_EFFECT',
@@ -192,7 +192,7 @@ export function verifyAction(
 
   if (step.op === 'check' || step.op === 'uncheck') {
     const expected = step.op === 'check';
-    if (newElement.checked === expected) {
+    if (newElement?.checked === expected) {
       layers.L1 = 'PASS';
       return { ...base, status: 'VERIFIED', code: 'CHECKBOX_VERIFIED', detail: `checked state read-back = ${expected}` };
     }
@@ -201,8 +201,8 @@ export function verifyAction(
       ...base,
       status: 'UNVERIFIED_NO_EFFECT',
       code: 'CHECKBOX_MISMATCH',
-      detail: `checked state is ${String(newElement.checked)}; expected ${String(expected)}`,
-      diagnostics: [`${step.ref} checked=${String(newElement.checked)} did not match the ${step.op} intent`],
+      detail: `checked state is ${String(newElement?.checked)}; expected ${String(expected)}`,
+      diagnostics: [`${step.ref} checked=${String(newElement?.checked)} did not match the ${step.op} intent`],
     };
   }
 
@@ -218,7 +218,21 @@ export function verifyAction(
     };
   }
 
-  const changedRefs = materialChanges(before, after);
+  let changedRefs = materialChanges(before, after);
+  if (before.strictClickEvidence) {
+    const controls = String(oldElement?.attributes?.controls ?? '').split(/\s+/).filter(Boolean);
+    const previous = new Map(before.elements.map(el => [el.ref, el]));
+    const changes = new Set(changedRefs);
+    changedRefs = after.elements.filter(element => {
+      const prev = previous.get(element.ref);
+      if (!prev && ['dialog', 'alertdialog', 'menu', 'listbox'].includes(element.role)) return true;
+      if (controls.includes(String(element.attributes?.id)) && changes.has(element.ref)) return true;
+      if (!prev || element.ref !== step.ref) return false;
+      return prev.checked !== element.checked || prev.value !== element.value ||
+        prev.attributes?.expanded !== element.attributes?.expanded ||
+        prev.attributes?.pressed !== element.attributes?.pressed;
+    }).map(element => element.ref);
+  }
   evidence.changedRefs = changedRefs;
   const networkSuccess = networkEvents.some((event) => isSuccessStatus(event.status) && !networkErrorMessage(event));
   const structuralOrNetwork = Boolean(evidence.urlChanged) || changedRefs.length > 0 || networkSuccess;
@@ -236,7 +250,7 @@ export function verifyAction(
     const bits: string[] = [];
     if (evidence.urlChanged) bits.push('URL changed');
     if (changedRefs.length) bits.push(`${changedRefs.length} ref(s) changed`);
-    if (networkSuccess) bits.push('XHR 2xx received');
+    if (networkSuccess) bits.push('HTTP 2xx received');
     if (pixelChanged) bits.push(`ROI MSE=${evidence.pixelMse}`);
     return { ...base, status: 'VERIFIED', code, detail: `可观察回执：${bits.join(' + ')}` };
   }

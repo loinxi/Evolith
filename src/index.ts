@@ -11,6 +11,7 @@ export * from './core/hitl.js';
 export * from './core/policy.js';
 export * from './core/engine.js';
 export * from './adapters/memory.js';
+export * from './adapters/browser.js';
 export * from './adapters/demo.js';
 export * from './bench/benchmark.js';
 export * from './sdk/client.js';

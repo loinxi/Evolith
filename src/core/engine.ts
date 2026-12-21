@@ -53,7 +53,8 @@ export interface InspectRoiInput {
 }
 
 export interface InspectRoiResult {
-  status: 'VISION_RESULT' | 'VISION_NOT_CONFIGURED' | 'WAITING_FOR_HUMAN' | 'INVALID_REQUEST';
+  imageBase64?: string;
+  status: 'ROI_CAPTURED' | 'VISION_RESULT' | 'VISION_NOT_CONFIGURED' | 'WAITING_FOR_HUMAN' | 'INVALID_REQUEST';
   message?: string;
   targetRef?: string;
   query?: string;
@@ -213,7 +214,7 @@ export class AxionEngine {
 
     const block = this.gate.assess(raw, steps);
     if (block) {
-      this.pendingBatch = {
+      this.pendingBatch = this.adapter.manualHandoff ? undefined : {
         steps: [...steps],
         blockId: block.id,
         abortOnMutation: options.abortOnMutation ?? true,
@@ -238,6 +239,12 @@ export class AxionEngine {
 
     for (let index = 0; index < steps.length; index += 1) {
       const step = steps[index] as ActionStep;
+      if (index > 0 && this.adapter.manualHandoff) {
+        const block = this.gate.assess(currentRaw, [step]);
+        if (block) {
+          return { ...this.waitingResult(block, currentSnapshot, currentRaw), completed, total: steps.length, receipts };
+        }
+      }
       const preflight = preflightStep(step, currentRaw);
       if (!preflight.ok) {
         return {
@@ -483,6 +490,11 @@ export class AxionEngine {
       ...(targetRef ? { targetRef } : {}),
     });
 
+    const imageBase64 = await this.adapter.captureRoi?.(roi);
+    if (!this.vision && imageBase64) {
+      return { status: 'ROI_CAPTURED', targetRef, query: input.query, roi, route, imageBase64,
+        imageTokensEstimate: roi.estimatedImageTokens };
+    }
     if (!this.vision) {
       return {
         status: 'VISION_NOT_CONFIGURED',
@@ -497,6 +509,7 @@ export class AxionEngine {
     }
 
     const reading = await this.vision.inspect({
+      ...(imageBase64 ? { imageRef: 'data:image/png;base64,' + imageBase64 } : {}),
       ...(targetRef ? { targetRef } : {}),
       query: input.query,
       roi: { x: roi.x, y: roi.y, width: roi.width, height: roi.height },
