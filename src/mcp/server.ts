@@ -45,10 +45,10 @@ export function createAxionMcpServer(engine: AxionEngine): McpServer {
     return pending;
   }
   const server = new McpServer(
-    { name: 'axion-mcp', title: 'Axion', version },
+    { name: 'axion-mcp', title: 'Evolith', version },
     {
       instructions:
-        'Axion: structured-first computer-use engine for 24K-context models. Call observe first; address controls by ref from the newest epoch only. Use act_batch for short confident action sequences. Never assume an action succeeded unless the post-action receipt is VERIFIED. When status is WAITING_FOR_HUMAN, stop and let a human call resume_hitl (resume or abort). Vision is a sparse fallback via inspect_roi.',
+        'Evolith: structured-first computer-use engine for 24K-context models. Call observe first; address controls by ref from the newest epoch only. Use act_batch for short confident action sequences. Never assume an action succeeded unless the post-action receipt is VERIFIED. When status is WAITING_FOR_HUMAN, stop and let a human call resume_hitl (resume or abort). Vision is a sparse fallback via inspect_roi.',
     },
   );
 

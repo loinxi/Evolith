@@ -1,4 +1,4 @@
-"""Python SDK for Axion (stdio MCP transport)."""
+"""Python SDK for Evolith (stdio MCP transport)."""
 
 from .axion_sdk import AxionClient, AxionMcpError
 

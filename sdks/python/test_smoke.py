@@ -14,7 +14,7 @@ def main() -> None:
     assert HybridActMcpError is AxionMcpError
     with AxionClient() as client:
         assert client.server_info["name"] == "axion-mcp"
-        assert client.server_info["title"] == "Axion"
+        assert client.server_info["title"] == "Evolith"
         tool_names = [tool["name"] for tool in client.list_tools()]
         assert tool_names == [
             "observe",

@@ -38,7 +38,7 @@ function installedChannel() {
 }
 
 export class BrowserAdapter implements ComputerAdapter {
-  readonly name = 'Axion Chromium';
+  readonly name = 'Evolith Chromium';
   readonly kind = 'browser';
   readonly manualHandoff = true;
   private epoch = 0;

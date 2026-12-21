@@ -18,7 +18,7 @@ import {
 import { runStdioMcpServer, SERVER_VERSION } from './mcp/server.js';
 import type { BatchResult } from './types.js';
 
-const USAGE = `Axion ${SERVER_VERSION}
+const USAGE = `Evolith ${SERVER_VERSION}
 
 Usage:
   axion mcp                 Start the stdio MCP server (official SDK transport)
@@ -45,7 +45,7 @@ function printResultLine(label: string, result: BatchResult): void {
 
 async function runDemo(): Promise<void> {
   const engine = createDemoEngine();
-  console.log('Axion demo — simulated expense approval flow\n');
+  console.log('Evolith demo — simulated expense approval flow\n');
   const first = await engine.observe();
   if (!first.snapshot) throw new Error('demo observe returned no snapshot');
   console.log(first.snapshot.rendered);

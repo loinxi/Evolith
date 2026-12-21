@@ -3,17 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Axion is a computer-use engine for 24K-context models with compact snapshots, sparse vision routing, verified actions and human review over MCP.",
+  "description": "Evolith is a computer-use engine for 24K-context models with compact snapshots, sparse vision routing, verified actions and human review over MCP.",
   "license": "MIT OR Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/loinxi/Axion.git"
+    "url": "git+https://github.com/loinxi/Evolith.git"
   },
   "bugs": {
-    "url": "https://github.com/loinxi/Axion/issues"
+    "url": "https://github.com/loinxi/Evolith/issues"
   },
   "keywords": [
-    "axion",
+    "evolith",
     "mcp",
     "mcp-server",
     "computer-use",

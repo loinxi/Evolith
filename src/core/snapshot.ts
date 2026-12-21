@@ -129,7 +129,7 @@ function headerLine(
   if (raw.title) bits.push(`title="${quoteValue(clipText(raw.title, 100))}"`);
   if (raw.application) bits.push(`app="${quoteValue(clipText(raw.application, 70))}"`);
   if (extras.length) bits.push(...extras);
-  return `# Axion ${bits.join(' · ')}`;
+  return `# Evolith ${bits.join(' · ')}`;
 }
 
 function computeStats(

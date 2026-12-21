@@ -1,5 +1,5 @@
 /**
- * Shared domain types for Axion.
+ * Shared domain types for Evolith.
  *
  * The engine is driver-agnostic: browser CDP, a desktop UIA/AX bridge, a
  * headless Playwright bridge or an in-memory harness all speak the same

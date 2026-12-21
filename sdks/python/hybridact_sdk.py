@@ -1,4 +1,4 @@
-"""Compatibility imports for clients written before the Axion rename."""
+"""Compatibility imports for clients written before the Evolith rename."""
 
 if __package__:
     from .axion_sdk import AxionClient as HybridActClient, AxionMcpError as HybridActMcpError, main

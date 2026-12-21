@@ -1,4 +1,4 @@
-"""Minimal dependency-free Python client for the Axion stdio server.
+"""Minimal dependency-free Python client for the Evolith stdio server.
 
 The client speaks MCP JSON-RPC 2.0 over newline-delimited stdio. It is a thin
 transport wrapper: engine semantics stay in the TypeScript core. Requires the
@@ -33,7 +33,7 @@ class AxionMcpError(RuntimeError):
 
 
 class AxionClient:
-    """Synchronous stdio MCP client for Axion."""
+    """Synchronous stdio MCP client for Evolith."""
 
     def __init__(
         self,
@@ -166,7 +166,7 @@ class AxionClient:
                 value["imageBase64"] = block["data"]
         return value
 
-    # ------------------------------------------------------------------ Axion convenience methods
+    # ------------------------------------------------------------------ Evolith convenience methods
     def observe(self, view: str | None = None, region: str | None = None) -> dict[str, Any]:
         args: dict[str, Any] = {}
         if view is not None:
@@ -211,7 +211,7 @@ class AxionClient:
 def main() -> None:
     with AxionClient() as client:
         tools = [tool["name"] for tool in client.list_tools()]
-        print("Axion tools:", ", ".join(tools))
+        print("Evolith tools:", ", ".join(tools))
         observation = client.observe()
         print("snapshot:", observation["snapshot"]["view"])
         print(observation["snapshot"]["rendered"])

@@ -21,7 +21,7 @@ interface TextContent {
 
 /**
  * Small TypeScript SDK for talking to the stdio MCP server.
- * It uses the official MCP client transport and decodes Axion's JSON text
+ * It uses the official MCP client transport and decodes Evolith's JSON text
  * payloads into typed results. It is usable from any Node 22+ process.
  */
 export class AxionSdkClient {
@@ -43,7 +43,7 @@ export class AxionSdkClient {
       isError?: boolean;
     };
     const text = result.content?.find((block) => block.type === 'text')?.text ?? '';
-    if (result.isError) throw new Error(`Axion MCP tool ${name} failed: ${text}`);
+    if (result.isError) throw new Error(`Evolith MCP tool ${name} failed: ${text}`);
     const value = JSON.parse(text);
     const image = result.content?.find(block => block.type === 'image');
     if (image?.data) value.imageBase64 = image.data;
@@ -88,7 +88,7 @@ export class AxionSdkClient {
   }
 }
 
-/** Connect to a local Axion stdio server built from this repo. */
+/** Connect to a local Evolith stdio server built from this repo. */
 export async function connectLocalSdk(options: {
   command?: string;
   args?: string[];

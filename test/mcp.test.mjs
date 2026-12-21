@@ -23,7 +23,7 @@ test('stdio MCP server exposes the proposal tools and runs the full guarded flow
   const first = await client.observe();
   assert.equal(first.status, 'OBSERVED');
   assert.equal(first.snapshot.view, 'compact');
-  assert.match(first.snapshot.rendered, /^# Axion /);
+  assert.match(first.snapshot.rendered, /^# Evolith /);
 
   const result = await client.actBatch(
     [

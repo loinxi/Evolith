@@ -1,12 +1,12 @@
 <div align="center">
 
-# Axion
+# Evolith
 
 **Give 24K models the ability to act.**
 
 让 AI 智能体操作浏览器，并查验每一步是否生效。
 
-[![CI](https://github.com/loinxi/Axion/actions/workflows/ci.yml/badge.svg)](https://github.com/loinxi/Axion/actions/workflows/ci.yml)
+[![CI](https://github.com/loinxi/Evolith/actions/workflows/ci.yml/badge.svg)](https://github.com/loinxi/Evolith/actions/workflows/ci.yml)
 [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.12-417E38?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-3563D9)](#许可)
 
@@ -18,9 +18,9 @@
 
 报销页面显示「已保存」，浏览器却只发出了一条与保存无关的请求。智能体该继续提交，还是停下来检查？
 
-Axion 是一个开源的浏览器执行引擎。智能体通过 MCP 读取页面、操作控件，Axion 把能核验的结果逐步返回。下面是[真实浏览器测试](test/browser.test.mjs)中的三种结果。
+Evolith 是一个开源的浏览器执行引擎。智能体通过 MCP 读取页面、操作控件，Evolith 把能核验的结果逐步返回。下面是[真实浏览器测试](test/browser.test.mjs)中的三种结果。
 
-| 智能体的操作 | Axion 观察到的结果 | 返回状态 |
+| 智能体的操作 | Evolith 观察到的结果 | 返回状态 |
 | --- | --- | --- |
 | 填写报销单并提交 | 字段和勾选状态与预期一致，提交请求收到匹配的成功回执 | `VERIFIED` |
 | 点击「保存草稿」 | 提示文字变了，发出的却是无关请求 | `UNVERIFIED_NO_EFFECT` |
@@ -33,8 +33,8 @@ Axion 是一个开源的浏览器执行引擎。智能体通过 MCP 读取页面
 需要 **Node.js 22.12 或更高版本**，推荐 Node.js 24。内置演示使用内存中的报销页面，无需浏览器、模型或 API Key。
 
 ```bash
-git clone https://github.com/loinxi/Axion.git
-cd Axion
+git clone https://github.com/loinxi/Evolith.git
+cd Evolith
 npm ci
 npm run demo
 ```
@@ -65,17 +65,17 @@ node --test test/browser.test.mjs
 
 ## 接入 MCP
 
-Axion 提供本地 stdio MCP 服务。由你使用的智能体或 MCP 客户端提供模型并决定下一步操作。
+Evolith 提供本地 stdio MCP 服务。由你使用的智能体或 MCP 客户端提供模型并决定下一步操作。
 
-在支持 `mcpServers` 的客户端中加入以下配置。把脚本路径改为构建后的绝对路径，把 URL 换成你有权操作的测试页面。Windows 路径可以写成 `D:/projects/Axion/dist/cli.js`。
+在支持 `mcpServers` 的客户端中加入以下配置。把脚本路径改为构建后的绝对路径，把 URL 换成你有权操作的测试页面。Windows 路径可以写成 `D:/projects/Evolith/dist/cli.js`。
 
 ```json
 {
   "mcpServers": {
-    "axion": {
+    "evolith": {
       "command": "node",
       "args": [
-        "/absolute/path/to/Axion/dist/cli.js",
+        "/absolute/path/to/Evolith/dist/cli.js",
         "mcp",
         "--browser", "https://example.com/",
         "--headed"
@@ -87,7 +87,7 @@ Axion 提供本地 stdio MCP 服务。由你使用的智能体或 MCP 客户端�
 
 连接后，先让智能体执行一个只读任务。
 
-> 用 Axion 观察当前页面，列出链接及其 ref，告诉我哪些控件可以操作。暂时不要点击。
+> 用 Evolith 观察当前页面，列出链接及其 ref，告诉我哪些控件可以操作。暂时不要点击。
 
 <details>
 <summary><strong>选择运行方式或连接已有标签页</strong></summary>
@@ -101,7 +101,7 @@ Axion 提供本地 stdio MCP 服务。由你使用的智能体或 MCP 客户端�
 | 指定浏览器 | `--browser https://example.com/ --executable "/path/to/chrome"` | 使用指定的 Chromium 系浏览器 |
 | 已有标签页 | `--browser https://example.com/ --cdp http://127.0.0.1:9222` | 连接已启用本地调试的浏览器，必须恰好有一个标签页与完整 URL 匹配 |
 
-CDP 只接受带端口的本机回环 HTTP 地址。使用专门的测试配置文件，并保持调试端口仅本机可访问。断开 Axion 后，原标签页保持打开。
+CDP 只接受带端口的本机回环 HTTP 地址。使用专门的测试配置文件，并保持调试端口仅本机可访问。断开 Evolith 后，原标签页保持打开。
 
 </details>
 
@@ -198,4 +198,6 @@ npm run bench:reproduce
 
 代码采用 [MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE) 双许可，可任选其一。
 
-设计参考《Linger 混合执行引擎与评测基准完整方案》。Linger 和 PolyStrata 是原方案中的上游对齐对象。Axion 与 Simplex AI、ModelScope 无隶属关系。
+设计参考《Linger 混合执行引擎与评测基准完整方案》。Linger 和 PolyStrata 是原方案中的上游对齐对象。Evolith 与 Simplex AI、ModelScope 无隶属关系。
+
+> **名称说明**：项目现品牌为 **Evolith**。为了兼容已有接入，npm 包名与 CLI 命令 `axion` / `axion-mcp`、环境变量 `AXION_TEST_BROWSER`、以及既有 SDK 类名（如 `AxionClient`、`AxionEngine`）保持不变；它们是兼容标识，不是页面品牌。
