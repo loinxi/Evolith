@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Typecheck & build
+    name: Site checks
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -25,13 +25,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: npm
 
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
+      - name: Check static site references
+        run: node scripts/check-site.mjs
 
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Build
-        run: npm run build
+      - name: Check JavaScript syntax
+        run: |
+          node --check dist/app.js
+          node --check dist/wave.js
